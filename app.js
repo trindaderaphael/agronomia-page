@@ -268,15 +268,37 @@ function Reveal({ children, className = "" }) {
   `;
 }
 
+function scrollToSection(e, id) {
+  e.preventDefault();
+  if (!id) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+  if (window.location.hash) {
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch (_) {}
+  }
+}
+
 function Header({ activeSection, scrollProgress }) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleNavClick = (e, id) => {
+    scrollToSection(e, id);
+    setMenuOpen(false);
+  };
 
   return html`
     <header className="site-header">
       <div className="container">
         <div className="nav-shell">
           <nav aria-label="Navegação principal">
-            <a href="#" className="logo" onClick=${() => setMenuOpen(false)}>
+            <a href="#" className="logo" onClick=${(e) => handleNavClick(e, null)}>
               <span className="logo-icon"><${LeafIcon} /></span>
               <span className="logo-text">
                 <strong>${PROFILE.name}</strong>
@@ -291,7 +313,7 @@ function Header({ activeSection, scrollProgress }) {
                     <a
                       href=${`#${item.id}`}
                       className=${activeSection === item.id ? "active" : ""}
-                      onClick=${() => setMenuOpen(false)}
+                      onClick=${(e) => handleNavClick(e, item.id)}
                     >
                       ${item.label}
                     </a>
@@ -304,7 +326,7 @@ function Header({ activeSection, scrollProgress }) {
               <a
                 href="#contato"
                 className=${`nav-cta ${activeSection === "contato" ? "active" : ""}`}
-                onClick=${() => setMenuOpen(false)}
+                onClick=${(e) => handleNavClick(e, "contato")}
               >
                 <span className="cta-dot" aria-hidden="true"></span>
                 <span>Contato</span>
@@ -346,8 +368,20 @@ function Hero() {
             </h1>
             <p className="hero-lead">${PROFILE.lead}</p>
             <div className="btn-group">
-              <a href="#galeria" className="btn btn-primary">Ver rotina no campo</a>
-              <a href="#contato" className="btn btn-secondary">Entrar em contato</a>
+              <a
+                href="#galeria"
+                className="btn btn-primary"
+                onClick=${(e) => scrollToSection(e, "galeria")}
+              >
+                Ver rotina no campo
+              </a>
+              <a
+                href="#contato"
+                className="btn btn-secondary"
+                onClick=${(e) => scrollToSection(e, "contato")}
+              >
+                Entrar em contato
+              </a>
             </div>
             <div className="hero-stats">
               ${PROFILE.stats.map(
